@@ -64,7 +64,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .sec-title{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 8px}
 .sec-title h2{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
 .sec-title .count{font-size:11.5px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:0 1px 2px rgba(18,33,29,.06)}
 .stat b{display:block;font-size:21px;line-height:1.2;color:var(--brand-2)}
 .stat span{font-size:11px;color:var(--muted)}
@@ -191,8 +191,30 @@ body.in-chat{background:var(--bg)}
 .store-top .info{flex:1;min-width:0}
 .store-top .info b{display:block;font-size:14px;font-weight:700}
 .store-top .info span{display:block;font-size:11.5px;color:var(--muted)}
-.store-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.store-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
 .tabbar button{font-size:11.5px;padding:9px 2px}
+
+/* ====== لوحة التحكم ====== */
+.statusline{font-size:11.5px;color:var(--muted);background:var(--brand-soft);border-radius:10px;padding:8px 10px;margin:-4px 0 12px}
+.orderrow{border-bottom:1px solid var(--line);padding:11px 0}
+.orderrow:last-child{border-bottom:0;padding-bottom:0}
+.ordertop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ordertop b{font-size:13.5px}
+.ordermeta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.orderfoot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.orderfoot b{font-size:13px;color:var(--brand-2)}
+.tiny{font-size:10.5px;color:var(--muted);flex:1}
+.pill{font-size:10.5px;padding:3px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.pill.new{background:#fdf0e4;color:#a8641a}
+.pill.done{background:var(--brand-soft);color:var(--brand-2)}
+.pill.rejected{background:#fbeaea;color:#a33}
+.prev{display:none;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px}
+.wa-card{background:#e7ded5;border-radius:14px;padding:10px;margin-bottom:10px}
+.wa-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wa-head b{font-size:12.5px;color:#1f2c33}
+.wa-head small{display:block;font-size:10px;color:#667781}
+.wa-ic{width:26px;height:26px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.wa-body{background:#fff;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 
 </style>
 </head>
@@ -225,16 +247,19 @@ body.in-chat{background:var(--bg)}
         <b id="owner-store">محل عبد الرحمن</b>
         <span id="owner-type">هدوم</span>
       </div>
+      <button class="btn small" id="btn-try">جرّب أوردر</button>
       <button class="btn small line" id="btn-profile">بيانات المحل</button>
     </div>
 
     <div class="stats">
+      <div class="stat"><b id="stat-items">0</b><span>صنف</span></div>
+      <div class="stat"><b id="stat-orders">0</b><span>طلب</span></div>
+      <div class="stat"><b id="stat-msgs">0</b><span>رسالة</span></div>
       <div class="stat"><b id="stat-conv">0</b><span>محادثة</span></div>
-      <div class="stat"><b id="stat-orders">0</b><span>طلب متأكد</span></div>
-      <div class="stat"><b id="stat-esc">0</b><span>محتاجة تدخلك</span></div>
     </div>
+    <div class="statusline" id="owner-status"></div>
 
-    <div class="sec-title"><h2>رسائل محتاجة تدخلك</h2><span class="count">البرنامج مش بيرد من دماغه</span></div>
+    <div class="sec-title"><h2>رسائل محتاجة تدخلك</h2><span class="count" id="esc-count"></span></div>
     <div class="card" id="esc-list"></div>
 
     <div class="sec-title"><h2>منتجات المحل</h2><span class="count" id="prod-count"></span></div>
@@ -246,6 +271,7 @@ body.in-chat{background:var(--bg)}
     <div class="sec-title"><h2>الطلبات</h2><span class="count" id="order-count"></span></div>
     <div class="card" id="order-list"></div>
     <p class="note">كل سعر ومقاس بيرد بيه البرنامج جاي من منتجات المحل ده، مفيش رد جاهز.</p>
+    <a class="btn ghost" href="guide.html">دليل الاستخدام بالصور</a>
   </div>
 
   <!-- المحادثات -->
@@ -290,7 +316,7 @@ body.in-chat{background:var(--bg)}
       <button class="iconbtn" id="btn-close-prod" title="رجوع">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
-      <b>منتج جديد</b>
+      <b id="p-title">منتج جديد</b>
     </div>
     <div class="sheet-body">
       <p class="note" style="margin:0 0 12px">اكتب المنتج مرة واحدة، والبرنامج يرد بيه على الزباين بسعره ومقاساته.</p>
@@ -303,11 +329,16 @@ body.in-chat{background:var(--bg)}
           </div>
           <div class="field"><label>المقاسات (بفاصلة)</label><input id="p-sizes" placeholder="M, L, XL"></div>
           <div class="field"><label>الألوان (بفاصلة)</label><input id="p-colors" placeholder="أسود, أبيض"></div>
-          <div class="field"><label>صورة من الموبايل (اختياري)</label>
+          <div class="field"><label>صورة الصنف من الموبايل</label>
             <label class="filebtn" for="p-image" id="p-image-label">اختار صورة</label>
             <input id="p-image" type="file" accept="image/*" style="display:none">
+            <img id="p-image-prev" class="prev" alt="">
+          </div>
+          <div class="field"><label>متاح للبيع؟</label>
+            <select id="p-stock"><option value="1">متاح</option><option value="0">خلص</option></select>
           </div>
           <button class="btn" type="submit">حفظ المنتج</button>
+          <button class="btn line" type="button" id="btn-del-prod" style="margin-top:8px;display:none">امسح المنتج</button>
         </form>
       </div>
     </div>
@@ -384,10 +415,37 @@ body.in-chat{background:var(--bg)}
             <div class="field"><label>وقت التوصيل</label><input id="f-time" placeholder="يومين لـ 4 أيام"></div>
           </div>
           <div class="field"><label>المناطق</label><input id="f-areas" placeholder="كل محافظات مصر"></div>
+          <div class="field"><label>رقم واتساب صاحب المحل (الأوردرات تروح عليه)</label><input id="f-wa" type="tel" inputmode="tel" placeholder="01000000000"></div>
+          <div class="field"><label>حالة المحل</label>
+            <select id="f-paused"><option value="0">شغال</option><option value="1">موقوف مؤقتاً</option></select>
+          </div>
           <button class="btn" type="submit">حفظ البيانات</button>
         </form>
       </div>
     </div>
+  </div>
+
+  <!-- جرّب أوردر -->
+  <div class="screen" id="screen-try">
+    <div class="sec-title"><h2>جرّب أوردر</h2>
+      <button class="iconbtn" data-act="tab" data-view="owner" title="رجوع">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="note" style="margin-top:0">اعمل أوردر تجريبي وشوفه بيوصل لصاحب المحل إزاي. الأوردر بيتحفظ في «الطلبات» على طول.</p>
+    <div class="card">
+      <form id="form-try">
+        <div class="field"><label>الصنف</label><select id="t-prod"></select></div>
+        <div class="row2">
+          <div class="field"><label>الكمية</label><input id="t-qty" type="number" inputmode="numeric" value="1" min="1"></div>
+          <div class="field"><label>اسم الزبون</label><input id="t-name" placeholder="أحمد"></div>
+        </div>
+        <div class="field"><label>الموبايل</label><input id="t-phone" type="tel" inputmode="tel" placeholder="01000000000"></div>
+        <div class="field"><label>العنوان</label><input id="t-addr" placeholder="المعادي، شارع 9، عمارة 4"></div>
+        <button class="btn" type="submit">ابعت الأوردر للمحل</button>
+      </form>
+    </div>
+    <div id="try-result"></div>
   </div>
 
   <nav class="tabbar" id="tabbar">
@@ -934,6 +992,8 @@ body.in-chat{background:var(--bg)}
       hours: 'من 10 الصبح لـ 12 بالليل',
       delivery: { accepts: true, fee: 50, freeOver: 0, min: 0, areas: 'كل محافظات مصر', time: 'يومين لـ 4 أيام' },
       tone: 'ودود',
+      whatsapp: '01000000000',
+      paused: false,
       products: [],
       conversations: [],
       orders: [],
@@ -1026,13 +1086,18 @@ body.in-chat{background:var(--bg)}
 
   function botRespond(conv, text) {
     var s = store();
+    if (s.paused) {
+      pushMsg(conv, 'bot', 'المحل موقوف مؤقتاً، بس سجلت رسالتك وصاحبه هيرد عليك أول ما يرجع.');
+      conv.escalations.push({ id: uid('e'), question: text, reason: 'المحل موقوف مؤقتاً', ts: nowTime(), status: 'open' });
+      return { replies: [] };
+    }
     var res = E.reply(text, { products: s.products, shop: shopCtx(s), state: conv.engine });
     conv.engine = res.state;
     if (res.escalate) {
       conv.escalations.push({ id: uid('e'), question: res.escalate.question, reason: res.escalate.reason, ts: nowTime(), status: 'open' });
     }
     if (res.order) {
-      var o = Object.assign({}, res.order, { ts: nowTime(), convId: conv.id, storeId: s.id });
+      var o = Object.assign({}, res.order, { ts: nowTime(), convId: conv.id, storeId: s.id, status: 'new', source: 'chat' });
       conv.orders.push(o);
       s.orders.unshift(o);
       conv.name = res.order.name || conv.name;
@@ -1052,6 +1117,7 @@ body.in-chat{background:var(--bg)}
     renderOwner();
     renderConvs();
     renderChat();
+    renderTry();
     save();
   }
 
@@ -1059,9 +1125,11 @@ body.in-chat{background:var(--bg)}
     ['stores', 'owner', 'convs', 'chat'].forEach(function (v) {
       el('tab-' + v).classList.toggle('on', state.view === v);
     });
+    if (state.view === 'try') el('tab-owner').classList.add('on');
     el('screen-stores').classList.toggle('on', state.view === 'stores');
     el('screen-owner').classList.toggle('on', state.view === 'owner');
     el('screen-convs').classList.toggle('on', state.view === 'convs');
+    el('screen-try').classList.toggle('on', state.view === 'try');
     el('chatwrap').classList.toggle('on', state.view === 'chat');
     document.body.classList.toggle('in-chat', state.view === 'chat');
   }
@@ -1082,9 +1150,10 @@ body.in-chat{background:var(--bg)}
         '<div class="store-top" data-act="pick-store" data-id="' + s.id + '">' +
         '<div class="thumb" style="font-size:16px;font-weight:700">' + esc(s.name.trim().charAt(0)) + '</div>' +
         '<div class="info"><b>' + esc(s.name) + '</b><span>' + esc(s.type) + ' • ' + s.products.length + ' منتج • ' + s.conversations.length + ' محادثة</span></div>' +
-        (isActive ? '<span class="badge ok">شغال دلوقتي</span>' : '<span class="badge">بدّل</span>') +
+        (s.paused ? '<span class="badge">موقوف مؤقتاً</span>' : (isActive ? '<span class="badge ok">شغال دلوقتي</span>' : '<span class="badge">بدّل</span>')) +
         '</div>' +
         '<div class="store-foot"><span>' + s.orders.length + ' طلب' + (openEsc ? ' • ' + openEsc + ' محتاج ردك' : '') + '</span>' +
+        '<button class="btn small line" data-act="toggle-pause" data-id="' + s.id + '">' + (s.paused ? 'شغّله تاني' : 'إيقاف مؤقت') + '</button>' +
         '<button class="btn small line" data-act="edit-store" data-id="' + s.id + '">بيانات المحل</button></div>' +
         '</div>';
     }).join('');
@@ -1098,10 +1167,16 @@ body.in-chat{background:var(--bg)}
     s.conversations.forEach(function (c) {
       openEsc += c.escalations.filter(function (e) { return e.status === 'open'; }).length;
     });
-    el('stat-conv').textContent = s.conversations.length;
+    var msgs = 0;
+    s.conversations.forEach(function (c) { msgs += c.messages.length; });
+    el('stat-items').textContent = s.products.length;
     el('stat-orders').textContent = s.orders.length;
-    el('stat-esc').textContent = openEsc;
-    el('stat-esc').parentNode.classList.toggle('alert', openEsc > 0);
+    el('stat-msgs').textContent = msgs;
+    el('stat-conv').textContent = s.conversations.length;
+    el('esc-count').textContent = openEsc ? openEsc + ' محتاجة ردك' : 'مفيش';
+    el('owner-status').textContent = s.paused
+      ? 'المحل موقوف مؤقتاً، البرنامج مش بيرد على الزباين دلوقتي.'
+      : (s.whatsapp ? 'أوردرات المحل بتوصل على واتساب ' + s.whatsapp : 'مفيش رقم واتساب متسجل للمحل');
 
     var escs = [];
     s.conversations.forEach(function (c) {
@@ -1119,21 +1194,50 @@ body.in-chat{background:var(--bg)}
       var meta = [];
       if (p.sizes && p.sizes.length) meta.push('مقاسات: ' + p.sizes.join(' / '));
       if (p.colors && p.colors.length) meta.push(p.colors.join(' / '));
-      if (p.inStock === false) meta.push('خلص');
+      meta.push(p.inStock === false ? 'خلص' : 'متاح');
       return '<div class="prod">' +
         '<div class="thumb" style="background:' + pal[pi % pal.length] + '">' + (p.image ? '<img src="' + p.image + '" alt="">' : esc(String(p.name).trim().charAt(0))) + '</div>' +
-        '<div class="info"><b>' + esc(p.name) + '</b><span>' + esc(meta.join(' • ') || p.category || '') + '</span></div>' +
+        '<div class="info" data-act="edit-prod" data-id="' + p.id + '"><b>' + esc(p.name) + '</b><span>' + esc(meta.join(' • ') || p.category || '') + '</span></div>' +
         '<div class="price">' + E.egp(p.price) + ' ج</div>' +
-        '<button class="iconbtn danger" data-act="del-prod" data-id="' + p.id + '">✕</button></div>';
+        '<button class="iconbtn" data-act="edit-prod" data-id="' + p.id + '" title="تعديل">✎</button></div>';
     }).join('') : '<div class="empty">لسه مفيش منتجات في المحل ده. ضيف أول منتج.</div>';
 
     el('order-count').textContent = s.orders.length + ' طلب';
-    el('order-list').innerHTML = s.orders.length ? s.orders.slice(0, 5).map(function (o) {
-      return '<div class="prod"><div class="thumb" style="background:#eef7f2;font-size:11px">طلب</div>' +
-        '<div class="info"><b>' + esc(o.productName) + '، ' + esc(o.name || '') + '</b>' +
-        '<span>' + esc(o.phone || '') + ' • ' + esc(o.address || '') + '</span></div>' +
-        '<div class="price">' + E.egp(o.total) + ' ج</div></div>';
+    var ST = { new: 'جديد', done: 'تم', rejected: 'مرفوض' };
+    el('order-list').innerHTML = s.orders.length ? s.orders.map(function (o) {
+      var st = o.status || 'new';
+      return '<div class="orderrow">' +
+        '<div class="ordertop"><b>' + esc(o.productName) + ' × ' + (o.qty || 1) + '</b>' +
+        '<span class="pill ' + st + '">' + ST[st] + '</span></div>' +
+        '<div class="ordermeta">' + esc(o.name || '') + ' • ' + esc(o.phone || '') + '</div>' +
+        '<div class="ordermeta">' + esc(o.address || '') + '</div>' +
+        '<div class="orderfoot"><b>' + E.egp(o.total) + ' ج</b><span class="tiny">' + esc(o.ts || '') + '</span>' +
+        '<button class="btn small line" data-act="order-status" data-id="' + o.id + '" data-status="done">تم</button>' +
+        '<button class="btn small line" data-act="order-status" data-id="' + o.id + '" data-status="rejected">مرفوض</button>' +
+        '</div></div>';
     }).join('') : '<div class="empty">مفيش طلبات لسه</div>';
+  }
+
+  function renderTry() {
+    var s = store();
+    var sel = el('t-prod');
+    if (sel) {
+      var cur = sel.value;
+      sel.innerHTML = s.products.length ? s.products.map(function (p) {
+        return '<option value="' + p.id + '">' + esc(p.name) + ' • ' + E.egp(p.price) + ' ج' + (p.inStock === false ? ' (خلص)' : '') + '</option>';
+      }).join('') : '<option value="">مفيش أصناف في المحل</option>';
+      if (cur) sel.value = cur;
+    }
+    var box = el('try-result');
+    if (!box) return;
+    var last = s.orders.filter(function (o) { return o.source === 'try'; })[0];
+    if (!last) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="sec-title"><h2>اللي هيوصل لصاحب المحل</h2><span class="count">واتساب ' + esc(s.whatsapp || '') + '</span></div>' +
+      '<div class="wa-card"><div class="wa-head"><span class="wa-ic">و</span><div><b>موظف الشات</b><small>دلوقتي</small></div></div>' +
+      '<div class="wa-body"><b>أوردر جديد</b><br>' + esc(last.productName) + ' × ' + (last.qty || 1) +
+      '<br>الاسم: ' + esc(last.name || '') + '<br>الموبايل: ' + esc(last.phone || '') +
+      '<br>العنوان: ' + esc(last.address || '') + '<br>الإجمالي: ' + E.egp(last.total) + ' ج</div></div>' +
+      '<p class="note">ده الشكل اللي صاحب المحل هيشوفه على واتسابه. الأوردر اتحفظ في «الطلبات» بحالة «جديد»، وتقدر تغيّرها لـ «تم» أو «مرفوض» من هناك.</p>';
   }
 
   function renderConvs() {
@@ -1242,6 +1346,22 @@ body.in-chat{background:var(--bg)}
 
     if (act === 'chip') { sendCustomer(b.getAttribute('data-text')); }
 
+    if (act === 'toggle-pause') {
+      var st0 = state.stores.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+      if (!st0) return;
+      st0.paused = !st0.paused;
+      renderAll();
+      toast(st0.paused ? 'المحل اتوقف مؤقتاً' : 'المحل رجع شغال');
+    }
+
+    if (act === 'edit-prod') { openProduct(b.getAttribute('data-id')); }
+
+    if (act === 'order-status') {
+      var oid = b.getAttribute('data-id'), stt = b.getAttribute('data-status');
+      store().orders.forEach(function (o) { if (o.id === oid) o.status = stt; });
+      renderAll(); toast('حالة الطلب بقت: ' + (stt === 'done' ? 'تم' : 'مرفوض'));
+    }
+
     if (act === 'new-conv') {
       var s2 = store();
       var nc = newConversation();
@@ -1262,16 +1382,57 @@ body.in-chat{background:var(--bg)}
       if (!name || !price) { toast('اكتب اسم المنتج والسعر'); return; }
       var sizes = el('p-sizes').value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
       var colors = el('p-colors').value.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
-      store().products.push({
-        id: uid('p'), name: name, aliases: [], price: price, sizes: sizes, colors: colors,
-        category: el('p-cat').value.trim(), image: el('p-image').dataset.src || null, inStock: true
-      });
+      var img = el('p-image').dataset.src || null;
+      var inStock = el('p-stock').value === '1';
+      var cat = el('p-cat').value.trim();
+      if (editingProductId) {
+        var pp = store().products.filter(function (x) { return x.id === editingProductId; })[0];
+        if (pp) {
+          pp.name = name; pp.price = price; pp.sizes = sizes; pp.colors = colors;
+          pp.category = cat; pp.inStock = inStock;
+          if (img) pp.image = img;
+        }
+        toast('الصنف اتعدّل');
+      } else {
+        store().products.push({
+          id: uid('p'), name: name, aliases: [], price: price, sizes: sizes, colors: colors,
+          category: cat, image: img, inStock: inStock
+        });
+        toast('الصنف اتضاف لمحل ' + store().name);
+      }
+      editingProductId = null;
       f.reset();
       delete el('p-image').dataset.src;
       el('p-image-label').textContent = 'اختار صورة';
+      el('p-image-prev').style.display = 'none';
+      el('p-title').textContent = 'منتج جديد';
+      el('btn-del-prod').style.display = 'none';
       el('sheet-prod').classList.remove('on');
       renderAll();
-      toast('المنتج اتضاف لمحل ' + store().name);
+      return;
+    }
+
+    if (f.id === 'form-try') {
+      var s4 = store();
+      var pid = el('t-prod').value;
+      var p4 = s4.products.filter(function (x) { return x.id === pid; })[0];
+      if (!p4) { toast('ضيف صنف للمحل الأول'); return; }
+      var qty = Math.max(1, parseInt(el('t-qty').value, 10) || 1);
+      var nm = el('t-name').value.trim(), ph = el('t-phone').value.trim(), ad = el('t-addr').value.trim();
+      if (!nm || !ph || !ad) { toast('كمّل الاسم والموبايل والعنوان'); return; }
+      var fee = s4.delivery.accepts ? (Number(s4.delivery.fee) || 0) : 0;
+      var sub = p4.price * qty;
+      var ship = (s4.delivery.freeOver && sub >= s4.delivery.freeOver) ? 0 : fee;
+      s4.orders.unshift({
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        productId: p4.id, productName: p4.name, price: p4.price, qty: qty,
+        name: nm, phone: ph, address: ad, total: sub + ship, ts: nowTime(),
+        storeId: s4.id, source: 'try', status: 'new'
+      });
+      f.reset();
+      el('t-qty').value = '1';
+      renderAll();
+      toast('الأوردر اتبعت لـ ' + s4.name);
       return;
     }
 
@@ -1301,6 +1462,8 @@ body.in-chat{background:var(--bg)}
       s3.delivery.areas = el('f-areas').value.trim() || s3.delivery.areas;
       s3.delivery.time = el('f-time').value.trim() || s3.delivery.time;
       s3.tone = el('f-tone').value;
+      s3.whatsapp = el('f-wa').value.trim();
+      s3.paused = el('f-paused').value === '1';
       el('sheet-profile').classList.remove('on');
       renderAll();
       toast('بيانات المحل اتحفظت');
@@ -1330,21 +1493,64 @@ body.in-chat{background:var(--bg)}
   el('p-image').addEventListener('change', function (ev) {
     var f = ev.target.files && ev.target.files[0];
     if (!f) return;
+    var input = ev.target;
     var r = new FileReader();
     r.onload = function () {
-      ev.target.dataset.src = r.result;
-      el('p-image-label').textContent = 'الصورة اتضافت ✓';
-      toast('الصورة اتضافت');
+      var im = new Image();
+      im.onload = function () {
+        var max = 720, w = im.width, h = im.height;
+        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(im, 0, 0, w, h);
+        var data = cv.toDataURL('image/jpeg', 0.72);
+        input.dataset.src = data;
+        el('p-image-label').textContent = 'الصورة جاهزة، اضغط لتغييرها';
+        el('p-image-prev').src = data;
+        el('p-image-prev').style.display = 'block';
+        toast('الصورة اتظبطت');
+      };
+      im.src = r.result;
     };
     r.readAsDataURL(f);
   });
 
-  el('btn-add-prod').addEventListener('click', function () { el('sheet-prod').classList.add('on'); });
+  var editingProductId = null;
+  function openProduct(id) {
+    var s = store();
+    editingProductId = id || null;
+    var p = editingProductId ? s.products.filter(function (x) { return x.id === editingProductId; })[0] : null;
+    el('p-title').textContent = p ? 'تعديل الصنف' : 'منتج جديد';
+    el('p-name').value = p ? p.name : '';
+    el('p-price').value = p ? p.price : '';
+    el('p-cat').value = p ? (p.category || '') : '';
+    el('p-sizes').value = p && p.sizes ? p.sizes.join(', ') : '';
+    el('p-colors').value = p && p.colors ? p.colors.join(', ') : '';
+    el('p-stock').value = p && p.inStock === false ? '0' : '1';
+    el('p-image').dataset.src = p && p.image ? p.image : '';
+    el('p-image-label').textContent = p && p.image ? 'غيّر الصورة' : 'اختار صورة';
+    if (p && p.image) { el('p-image-prev').src = p.image; el('p-image-prev').style.display = 'block'; }
+    else { el('p-image-prev').style.display = 'none'; }
+    el('btn-del-prod').style.display = p ? 'block' : 'none';
+    el('sheet-prod').classList.add('on');
+  }
+
+  el('btn-add-prod').addEventListener('click', function () { openProduct(null); });
+  el('btn-del-prod').addEventListener('click', function () {
+    if (!editingProductId) return;
+    var s = store();
+    s.products = s.products.filter(function (p) { return p.id !== editingProductId; });
+    editingProductId = null;
+    el('sheet-prod').classList.remove('on');
+    renderAll();
+    toast('الصنف اتشال من المحل');
+  });
   el('btn-close-prod').addEventListener('click', function () { el('sheet-prod').classList.remove('on'); });
   el('btn-add-store').addEventListener('click', function () { el('sheet-store').classList.add('on'); });
   el('btn-close-store').addEventListener('click', function () { el('sheet-store').classList.remove('on'); });
   el('btn-close-profile').addEventListener('click', function () { el('sheet-profile').classList.remove('on'); });
   el('btn-profile').addEventListener('click', openProfile);
+  el('btn-try').addEventListener('click', function () { state.view = 'try'; renderAll(); });
 
   function openProfile() {
     var s = store();
@@ -1358,6 +1564,8 @@ body.in-chat{background:var(--bg)}
     el('f-areas').value = s.delivery.areas;
     el('f-time').value = s.delivery.time;
     el('f-tone').value = s.tone;
+    el('f-wa').value = s.whatsapp || '';
+    el('f-paused').value = s.paused ? '1' : '0';
     el('sheet-profile').classList.add('on');
   }
 
@@ -1413,6 +1621,20 @@ body.in-chat{background:var(--bg)}
       shop.conversations = [c];
       script(c, ['عايز أطلب حقيبة ظهر', 'أحمد سيد', '01012345678', 'الإسكندرية - سموحة، شارع فوزي معاذ، عمارة 12 الدور 3']);
       state.view = 'chat';
+    }
+    if (name === 'orders') {
+      state.activeStoreId = shop.id;
+      shop.orders = [
+        { id: 'ORD-1042', productName: 'حقيبة ظهر', qty: 1, price: 780, name: 'كريم فتحي', phone: '01012345678', address: 'الإسكندرية، سموحة، شارع فوزي معاذ، عمارة 12', total: 830, ts: '2:14 م', status: 'new', source: 'chat' },
+        { id: 'ORD-1041', productName: 'تيشيرت قطن', qty: 2, price: 450, name: 'منة الله', phone: '01112345678', address: 'الإسكندرية، العطارين، شارع الجيش', total: 950, ts: '1:02 م', status: 'done', source: 'chat' },
+        { id: 'ORD-1040', productName: 'عطر رجالي', qty: 1, price: 620, name: 'محمود', phone: '01212345678', address: 'الإسكندرية، المنشية، شارع شريف', total: 670, ts: '11:40 ص', status: 'rejected', source: 'chat' }
+      ];
+      state.view = 'owner';
+    }
+    if (name === 'try') {
+      state.activeStoreId = shop.id;
+      shop.orders.unshift({ id: 'ORD-1043', productName: 'حذاء رياضي', qty: 1, price: 1250, name: 'أحمد سيد', phone: '01012345678', address: 'الإسكندرية، سموحة، شارع فوزي معاذ، عمارة 12', total: 1300, ts: '3:05 م', status: 'new', source: 'try' });
+      state.view = 'try';
     }
     if (name === 'newprod') state.view = 'owner';
     if (name === 'profile') { state.view = 'owner'; }
