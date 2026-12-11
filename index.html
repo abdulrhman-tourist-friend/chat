@@ -216,6 +216,9 @@ body.in-chat{background:var(--bg)}
 .wa-ic{width:26px;height:26px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
 .wa-body{background:#fff;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.08)}
 
+.herobtns{display:flex;gap:8px;margin:-4px 0 12px}
+.herobtns .btn{flex:1}
+
 </style>
 </head>
 <body>
@@ -247,6 +250,8 @@ body.in-chat{background:var(--bg)}
         <b id="owner-store">محل عبد الرحمن</b>
         <span id="owner-type">هدوم</span>
       </div>
+    </div>
+    <div class="herobtns">
       <button class="btn small" id="btn-try">جرّب أوردر</button>
       <button class="btn small line" id="btn-profile">بيانات المحل</button>
     </div>
@@ -1055,7 +1060,16 @@ body.in-chat{background:var(--bg)}
       var raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         var v = JSON.parse(raw);
-        if (v && v.stores && v.stores.length) return v;
+        if (v && v.stores && v.stores.length) {
+          v.stores.forEach(function (st) {
+            if (typeof st.paused !== 'boolean') st.paused = false;
+            if (st.whatsapp == null) st.whatsapp = '01000000000';
+            if (!st.orders) st.orders = [];
+            if (!st.products) st.products = [];
+            if (!st.conversations) st.conversations = [];
+          });
+          return v;
+        }
       }
     } catch (e) { /* التخزين مش متاح */ }
     return null;
