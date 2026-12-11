@@ -219,6 +219,8 @@ body.in-chat{background:var(--bg)}
 .herobtns{display:flex;gap:8px;margin:-4px 0 12px}
 .herobtns .btn{flex:1}
 
+.filehid{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -336,7 +338,7 @@ body.in-chat{background:var(--bg)}
           <div class="field"><label>الألوان (بفاصلة)</label><input id="p-colors" placeholder="أسود, أبيض"></div>
           <div class="field"><label>صورة الصنف من الموبايل</label>
             <label class="filebtn" for="p-image" id="p-image-label">اختار صورة</label>
-            <input id="p-image" type="file" accept="image/*" style="display:none">
+            <input id="p-image" type="file" accept="image/*" class="filehid">
             <img id="p-image-prev" class="prev" alt="">
           </div>
           <div class="field"><label>متاح للبيع؟</label>
