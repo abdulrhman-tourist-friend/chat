@@ -728,6 +728,17 @@ body.in-chat{background:var(--bg)}
 
     // سؤال عن منتج
     if (product) {
+      // طلب شراء لمنتج محدد (الأولوية قبل سؤال المقاس/السعر)
+      if (intents.order) {
+        out.replies.push(intro(product, shop));
+        out.replies.push(formal(shop) ? 'تمام، هسجل طلب ' + product.name + '. الاسم بالكامل؟' : 'تمام، هحجزلك ' + product.name + '. اسمك إيه؟');
+        state.stage = 'askName';
+        state.order = { productId: product.id, productName: product.name, price: product.price, qty: 1 };
+        out.state = state;
+        state.pendingEscalation = false;
+        return out;
+      }
+
       var sizes = sizesAsked(tk, product);
 
       if (intents.size && sizes.length) {
@@ -764,16 +775,6 @@ body.in-chat{background:var(--bg)}
         out.replies.push(product.inStock === false
           ? 'للأسف ' + product.name + ' خلص دلوقتي، بس أقدر أبلغك أول ما يوصل.'
           : 'أيوه ' + product.name + ' متوفر. ' + intro(product, shop));
-        out.state = state;
-        state.pendingEscalation = false;
-        return out;
-      }
-
-      if (intents.order) {
-        out.replies.push(intro(product, shop));
-        out.replies.push(formal(shop) ? 'تمام، هسجل طلب ' + product.name + '. الاسم بالكامل؟' : 'تمام، هحجزلك ' + product.name + '. اسمك إيه؟');
-        state.stage = 'askName';
-        state.order = { productId: product.id, productName: product.name, price: product.price, qty: 1 };
         out.state = state;
         state.pendingEscalation = false;
         return out;
